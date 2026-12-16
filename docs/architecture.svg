@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="495" height="927" viewBox="0 0 495 927" role="img" aria-labelledby="title description">
+  <title id="title">Simulating draft-and-verify decoding · Architecture and data flow</title>
+  <desc id="description">Corpus → Target LM order 4. Corpus → Generic drafter order 1. Target LM order 4 → Tuned drafter order 3, distilled (self-generated text). Generic drafter order 1 → speculative_decode draft k tokens. Tuned drafter order 3, distilled → speculative_decode draft k tokens. speculative_decode draft k tokens → Target verify one pass, accept/reject (block of k proposals). Target verify one pass, accept/reject → Output text (accepted prefix + resample). Target verify one pass, accept/reject → Speedup model passes + draft cost (accept stats).</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
+    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="i-doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
+    <g id="i-pen" class="glyph"><path d="M6 42l3-13L35 3l10 10-26 26-13 3ZM28 10l10 10M9 29l10 10M26 43h17"/></g>
+    <g id="i-shield" class="glyph"><path d="M24 3 6 10v10q0 15 18 25 18-10 18-25V10zM15 23l6 6 12-13"/></g>
+    <g id="i-target" class="glyph"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="12"/><circle cx="24" cy="24" r="4" fill="currentColor"/></g>
+  </defs>
+  <rect x="1" y="1" width="493" height="925" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <g class="gray"><path d="M199.54,68.22 C189.79,79.4 178.71,92.11 168.18,104.19" class="edge-bg"/><path d="M199.54,68.22 C189.79,79.4 178.71,92.11 168.18,104.19" class="edge"/><polygon class="arrow" points="171.19,106.22 161.7,111.62 165.76,101.49"/></g>
+    <g class="gray"><path d="M244.37,68.28 C261.27,103.73 288.22,160.25 307.68,201.05" class="edge-bg"/><path d="M244.37,68.28 C261.27,103.73 288.22,160.25 307.68,201.05" class="edge"/><polygon class="arrow" points="310.84,199.3 312.02,210.15 304.33,202.4"/></g>
+    <g class="gray"><path d="M55.69,191.28 C48.42,197.89 42.05,205.45 37.5,214 21.64,243.83 22.77,259.61 37.5,290.01 39.51,294.17 41.97,298.13 44.76,301.88" class="edge-bg"/><path d="M55.69,191.28 C48.42,197.89 42.05,205.45 37.5,214 21.64,243.83 22.77,259.61 37.5,290.01 39.51,294.17 41.97,298.13 44.76,301.88" class="edge"/><polygon class="arrow" points="47.38,299.39 51.4,309.54 41.93,304.11"/></g>
+    <g class="gray"><path d="M310.12,290.33 C289.11,327.02 256.91,383.25 233.78,423.63" class="edge-bg"/><path d="M310.12,290.33 C289.11,327.02 256.91,383.25 233.78,423.63" class="edge"/><polygon class="arrow" points="236.97,425.31 228.72,432.46 230.71,421.73"/></g>
+    <g class="gray"><path d="M141.85,389.3 C150.33,400.46 159.76,412.85 168.7,424.61" class="edge-bg"/><path d="M141.85,389.3 C150.33,400.46 159.76,412.85 168.7,424.61" class="edge"/><polygon class="arrow" points="171.33,422.12 174.7,432.5 165.59,426.48"/></g>
+    <g class="gray"><path d="M205.5,512.1 C205.5,538.3 205.5,573.74 205.5,602.65" class="edge-bg"/><path d="M205.5,512.1 C205.5,538.3 205.5,573.74 205.5,602.65" class="edge"/><polygon class="arrow" points="209.1,602.43 205.5,612.73 201.89,602.43"/></g>
+    <g class="gray"><path d="M146.37,693.41 C138.58,700.21 131.3,707.79 125.5,716.02 110.52,737.25 101.46,764.74 96.05,787.95" class="edge-bg"/><path d="M146.37,693.41 C138.58,700.21 131.3,707.79 125.5,716.02 110.52,737.25 101.46,764.74 96.05,787.95" class="edge"/><polygon class="arrow" points="99.6,788.58 93.95,797.91 92.55,787.09"/></g>
+    <g class="gray"><path d="M271.04,693.25 C279.13,700 286.6,707.6 292.5,716.02 306.38,735.84 314.04,761.43 318.28,783.8" class="edge-bg"/><path d="M271.04,693.25 C279.13,700 286.6,707.6 292.5,716.02 306.38,735.84 314.04,761.43 318.28,783.8" class="edge"/><polygon class="arrow" points="321.79,782.95 319.91,793.7 314.68,784.12"/></g>
+    <g class="ink"><rect class="node" x="155.5" y="0" width="146" height="68" rx="14"/><circle class="well" cx="186.5" cy="34" r="20"/><use xlink:href="#i-doc" transform="translate(173.3,20.8) scale(.55)"/><text x="249.5" y="40" class="main">Corpus</text></g>
+    <g class="violet"><rect class="node" x="44" y="115" width="165" height="76" rx="14"/><circle class="well" cx="75" cy="153" r="20"/><use xlink:href="#i-target" transform="translate(61.8,139.8) scale(.55)"/><text x="147.5" y="147.5" class="main">Target LM</text><text x="147.5" y="170.5" class="sub">order 4</text></g>
+    <g class="green"><rect class="node" x="228" y="214.01" width="207" height="76" rx="14"/><circle class="well" cx="259" cy="252.01" r="20"/><use xlink:href="#i-pen" transform="translate(245.8,238.81) scale(.55)"/><text x="352.5" y="246.51" class="main">Generic drafter</text><text x="352.5" y="269.51" class="sub">order 1</text></g>
+    <g class="green"><rect class="node" x="4.5" y="313.01" width="218" height="76" rx="14"/><circle class="well" cx="35.5" cy="351.01" r="20"/><use xlink:href="#i-pen" transform="translate(22.3,337.81) scale(.55)"/><text x="134.5" y="345.51" class="main">Tuned drafter</text><text x="134.5" y="368.51" class="sub">order 3, distilled</text></g>
+    <g class="green"><rect class="node" x="83" y="436.01" width="245" height="76" rx="14"/><circle class="well" cx="114" cy="474.01" r="20"/><use xlink:href="#i-pen" transform="translate(100.8,460.81) scale(.55)"/><text x="226.5" y="468.51" class="main">speculative_decode</text><text x="226.5" y="491.51" class="sub">draft k tokens</text></g>
+    <g class="violet"><rect class="node" x="68" y="617.02" width="275" height="76" rx="14"/><circle class="well" cx="99" cy="655.02" r="20"/><use xlink:href="#i-shield" transform="translate(85.8,641.82) scale(.55)"/><text x="226.5" y="649.52" class="main">Target verify</text><text x="226.5" y="672.52" class="sub">one pass, accept/reject</text></g>
+    <g class="green"><rect class="node" x="-0" y="802.02" width="177" height="68" rx="14"/><circle class="well" cx="31" cy="836.02" r="20"/><use xlink:href="#i-check" transform="translate(17.8,822.82) scale(.55)"/><text x="109.5" y="842.02" class="main">Output text</text></g>
+    <g class="violet"><rect class="node" x="204" y="798.02" width="239" height="76" rx="14"/><circle class="well" cx="235" cy="836.02" r="20"/><use xlink:href="#i-chip" transform="translate(221.8,822.82) scale(.55)"/><text x="344.5" y="830.52" class="main">Speedup model</text><text x="344.5" y="853.52" class="sub">passes + draft cost</text></g>
+    <g class="gray"><rect class="pill" x="41.5" y="237.01" width="169" height="30" rx="10"/><text x="126" y="257.61" class="badge">self-generated text</text></g>
+    <g class="gray"><rect class="pill" x="209.5" y="539.01" width="98" height="51" rx="10"/><text x="258.5" y="559.61" class="badge">block of k</text><text x="258.5" y="580.61" class="badge">proposals</text></g>
+    <g class="gray"><rect class="pill" x="129.5" y="720.02" width="157" height="51" rx="10"/><text x="208" y="740.62" class="badge">accepted prefix +</text><text x="208" y="761.62" class="badge">resample</text></g>
+    <g class="gray"><rect class="pill" x="320.26" y="730.52" width="113" height="30" rx="10"/><text x="376.76" y="751.12" class="badge">accept stats</text></g>
+  </g>
+</svg>

@@ -1,4 +1,4 @@
-# speculative-decoding-sim
+# Simulating draft-and-verify decoding
 
 A tiny, CPU-only simulator that demonstrates how **speculative decoding** speeds up
 autoregressive generation — and why the *drafter* is what caps the speedup.
@@ -11,13 +11,14 @@ same whether it checks 1 token or 16. Speculative decoding exploits this:
 
 1. A cheap **draft model** proposes a block of `k` tokens.
 2. The expensive **target model** verifies the whole block in one pass.
-3. Rejection sampling keeps each drafted token with probability `min(1, p/q)`;
-   at the first miss the target resamples from `max(0, p − q)` and discards the rest.
-   A fully accepted block earns one bonus token from the same pass.
+3. For a token $`t`$ sampled from the draft distribution $`q`$, accept with
+   probability $`\min(1,p(t)/q(t))`$, where $`p`$ is the target distribution.
+   At the first rejection, resample from the normalized distribution
+   proportional to $`\max(0,p-q)`$ and discard the rest of the draft.
+   A fully accepted block earns one bonus token from the target.
 
-This procedure is provably distribution-preserving — the output matches what the
-target would have generated on its own (verified empirically here with a total
-variation check).
+This procedure preserves the target distribution. The demo checks
+agreement empirically using total variation distance.
 
 The demo uses character-level n-gram models as stand-ins: an order-4 model plays
 the "large" target, an order-1 model plays a generic weak drafter, and an order-3
@@ -45,17 +46,7 @@ Upstream reading and real implementations:
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    C[Corpus] --> T[Target LM<br/>order 4]
-    C --> D1[Generic drafter<br/>order 1]
-    T -- self-generated text --> D2[Tuned drafter<br/>order 3, distilled]
-    D1 --> S[speculative_decode<br/>draft k tokens]
-    D2 --> S
-    S -- block of k proposals --> V[Target verify<br/>one pass, accept/reject]
-    V -- accepted prefix + resample --> OUT[Output text]
-    V -- accept stats --> M[Speedup model<br/>passes + draft cost]
-```
+![Simulating draft-and-verify decoding · Architecture and data flow](docs/architecture.svg)
 
 ## Run it
 
